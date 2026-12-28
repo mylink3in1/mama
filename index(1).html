@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kas Mama</title>
+<meta name="claude:search" content="Buku kas keluarga bulanan untuk mencatat uang masuk per orang dan pengeluaran rumah. Saldo, kontribusi, dan riwayat transaksi dihitung otomatis. Desain hijau zamrud dan emas.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2ef;--card:#fff;--ink:#10261f;--mute:#5d716a;--line:#dbe4df;--em:#0d4a39;--gold:#d9b366;--in:#17794f;--out:#b23a48;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a1a15;--card:#11271f;--ink:#eef5f1;--mute:#93aaa1;--line:#234036;--em:#14503f;--in:#62d39e;--out:#ff8d98}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a1a15;--card:#11271f;--ink:#eef5f1;--mute:#93aaa1;--line:#234036;--em:#14503f;--in:#62d39e;--out:#ff8d98}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+.app{max-width:1040px;margin:auto;padding:20px 16px 40px;display:grid;gap:18px}
+h1,h2,.big{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0}
+h2{font-size:20px;margin-bottom:14px}
+.hero{background:var(--em);color:#fff;border-radius:24px;padding:26px;border:1px solid var(--gold);box-shadow:inset 0 0 0 5px var(--em),inset 0 0 0 6px rgba(217,179,102,.5)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{color:var(--gold);font-size:28px}
+.big{font-size:clamp(34px,8vw,62px);margin:18px 0 2px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:18px;border-top:1px solid rgba(255,255,255,.18);padding-top:14px}
+.stats b{display:block;font-size:19px}
+.stats input{width:150px;background:transparent;color:#fff;border:0;border-bottom:1px dashed var(--gold);border-radius:0;padding:0;font-weight:700;font-size:19px}
+.stats input::placeholder{color:#b9cdc5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+input,select,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);min-width:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button{cursor:pointer;font-weight:600}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wide{grid-column:1/-1}
+.seg{display:flex;gap:8px}.seg button{flex:1}
+.seg [aria-pressed=true],.save{background:var(--em);color:#fff;border-color:var(--em)}
+.bar{display:grid;grid-template-columns:1fr auto;margin-bottom:12px;gap:4px}
+.bar i{grid-column:1/-1;height:7px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i s{display:block;height:100%;background:var(--gold)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+li div{flex:1;min-width:0;overflow-wrap:anywhere}
+li small{display:block;color:var(--mute)}
+.in{color:var(--in)}.out{color:var(--out)}
+li button{padding:4px 10px;font-size:13px}
+.empty{color:var(--mute)}
+[hidden]{display:none!important}
+#gate{max-width:360px;margin:10vh auto;padding:24px 16px}#gate h1{color:var(--ink)}#gate form{margin-top:12px}
+.add{display:flex;margin-top:14px}.add input{flex:1}
+.bar button{padding:0 6px;font-size:12px;margin-left:6px}
+</style>
+</head>
+<body>
+<main id="gate">
+  <div class="panel">
+    <h1>Kas Mama</h1>
+    <p>Masukkan ID dan password.</p>
+    <form id="login">
+      <input id="uid" class="wide" placeholder="ID" aria-label="ID" autocomplete="username" required>
+      <input id="pwd" class="wide" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+      <button class="save wide" id="gbtn">Masuk</button>
+    </form>
+    <p id="gerr" class="out" role="alert"></p>
+    
+  </div>
+</main>
+<div class="app" id="app" hidden>
+  <header class="hero">
+    <div class="top"><h1>Kas Mama</h1><input type="month" id="month" aria-label="Pilih bulan" style="background:#fff;color:#10261f"><button type="button" id="logout" style="background:transparent;color:#fff">Keluar</button></div>
+    <div class="big" id="total"></div>
+    <span>Total uang Mama (semua bulan)</span>
+    <div class="stats"><div>Total semua uang masuk<b id="allin"></b></div><div>Total semua uang keluar<b id="allout"></b></div></div>
+    <div class="stats"><div>Sisa bulan yang dipilih<b id="saldo"></b></div></div>
+    <div class="stats">
+      <div>Uang masuk<b id="tin"></b></div>
+      <div>Uang keluar<b id="tout"></b></div>
+      <div><label for="angpao">Total Angpao II</label><br><input id="angpao" inputmode="numeric" placeholder="Rp 0"></div>
+    </div>
+  </header>
+  <div class="grid">
+    <section class="panel">
+      <h2>Catat transaksi</h2>
+      <form id="form">
+        <div class="seg wide"><button type="button" data-t="in" aria-pressed="true">Uang masuk</button><button type="button" data-t="out" aria-pressed="false">Pengeluaran</button></div>
+        <select id="cat" class="wide" aria-label="Nama atau kategori"></select>
+        <input id="amount" class="wide" inputmode="numeric" placeholder="Jumlah (Rp)" aria-label="Jumlah" required>
+        <input id="date" type="date" aria-label="Tanggal" required>
+        <input id="note" placeholder="Catatan (opsional)" aria-label="Catatan">
+        <button class="save wide">Simpan transaksi</button>
+      </form>
+    </section>
+    <section class="panel"><h2>Kiriman per orang</h2><div id="people"></div><form class="add" data-add="in"><input placeholder="Nama baru" aria-label="Nama baru" maxlength="30" required><button>Tambah</button></form></section>
+    <section class="panel"><h2>Pengeluaran bulanan</h2><div id="costs"></div><form class="add" data-add="out"><input placeholder="Pengeluaran baru" aria-label="Pengeluaran baru" maxlength="30" required><button>Tambah</button></form></section>
+    <section class="panel"><h2>Rekap per bulan</h2><ul id="rekap"></ul></section>
+    <section class="panel"><h2>Riwayat</h2><ul id="list"></ul></section>
+  </div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCOV9naETs6LYSP-ceQL7eJrpV5fbwyLUo",
+  authDomain: "mama-acc15.firebaseapp.com",
+  projectId: "mama-acc15",
+  storageBucket: "mama-acc15.firebasestorage.app",
+  messagingSenderId: "998445306993",
+  appId: "1:998445306993:web:9fd14d2cfbbff3d83bf7d0"
+});
+const auth = getAuth(app), ref = doc(getFirestore(app), 'kas', 'mama');
+
+const $=id=>document.getElementById(id);
+const DEF={in:['Andy','Dedy','Mery','Wendy','Mey','Dody','Lainnya'],out:['Listrik','WiFi','Air','Biaya Mama & GoPay']};
+let C=DEF,db={tx:[],cats:{},angpao:''},type='in',stop;
+const num=v=>Number(String(v||'').replace(/[^\d]/g,''))||0,rp=n=>(n<0?'−':'')+'Rp '+Math.abs(n).toLocaleString('id-ID');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const write=data=>setDoc(ref,data,{merge:true}).catch(e=>alert('Gagal menyimpan: '+e.code));
+
+function cats(){const old=$('cat').value;$('cat').innerHTML=C[type].map(c=>`<option>${esc(c)}</option>`).join('');if(C[type].includes(old))$('cat').value=old}
+function bars(el,t,rows){
+  const s=C[t].map(c=>rows.filter(x=>x.t===t&&x.c===c).reduce((a,x)=>a+x.a,0)),max=Math.max(1,...s);
+  $(el).innerHTML=C[t].map((c,i)=>{
+    const del=DEF[t].includes(c)||db.tx.some(x=>x.t===t&&x.c===c)?'':`<button type="button" data-del="${i}" data-k="${t}">×</button>`;
+    return `<div class="bar"><span>${esc(c)}${del}</span><b>${rp(s[i])}</b><i><s style="width:${s[i]/max*100}%"></s></i></div>`}).join('');
+  return s.reduce((a,b)=>a+b,0);
+}
+function render(){
+  C={in:[...new Set([...DEF.in,...(db.cats.in||[])])],out:[...new Set([...DEF.out,...(db.cats.out||[])])]};
+  const rows=db.tx.filter(x=>x.d.startsWith($('month').value)).sort((a,b)=>b.d.localeCompare(a.d));
+  const i=bars('people','in',rows),o=bars('costs','out',rows);
+  $('tin').textContent=rp(i);$('tout').textContent=rp(o);$('saldo').textContent=rp(i-o);
+  $('list').innerHTML=rows.map(x=>`<li><div>${esc(x.c)}<small>${esc(x.d.split('-').reverse().join('/'))} ${esc(x.n)}</small></div><b class="${x.t==='in'?'in':'out'}">${x.t==='in'?'+':'−'} ${rp(x.a)}</b><button data-id="${esc(x.id)}">Hapus</button></li>`).join('')||'<li class="empty">Belum ada transaksi di bulan ini.</li>';
+  const sum=(a,t)=>a.filter(x=>x.t===t).reduce((n,x)=>n+x.a,0);
+  const AI=sum(db.tx,'in'),AO=sum(db.tx,'out');
+  $('allin').textContent=rp(AI);$('allout').textContent=rp(AO);$('total').textContent=rp(AI-AO);
+  let jalan=0;
+  $('rekap').innerHTML=[...new Set(db.tx.map(x=>x.d.slice(0,7)))].sort().map(m=>{
+    const r=db.tx.filter(x=>x.d.startsWith(m)),i=sum(r,'in'),o=sum(r,'out');jalan+=i-o;
+    const nama=new Date(m+'-01T00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+    return `<li><div>${esc(nama)}<small><span class="in">Masuk ${rp(i)}</span> · <span class="out">Keluar ${rp(o)}</span></small></div><b>${rp(jalan)}</b></li>`;
+  }).reverse().join('')||'<li class="empty">Belum ada data.</li>';
+  cats();
+}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{type=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));cats()});
+$('form').onsubmit=e=>{
+  e.preventDefault();const a=num($('amount').value);if(!a)return $('amount').focus();
+  const d=$('date').value;$('month').value=d.slice(0,7);
+  write({tx:arrayUnion({id:crypto.randomUUID(),t:type,c:$('cat').value,a,d,n:$('note').value})});
+  $('amount').value=$('note').value='';render();
+};
+$('list').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.textContent!=='Yakin?'){b.textContent='Yakin?';setTimeout(()=>b.textContent='Hapus',3000);return}
+  const x=db.tx.find(x=>x.id===b.dataset.id);if(x)write({tx:arrayRemove(x)});
+};
+document.querySelectorAll('[data-add]').forEach(f=>f.onsubmit=e=>{
+  e.preventDefault();const t=f.dataset.add,i=f.querySelector('input'),n=i.value.trim();
+  if(n&&!C[t].some(c=>c.toLowerCase()===n.toLowerCase()))write({cats:{[t]:arrayUnion(n)}});
+  i.value='';
+});
+['people','costs'].forEach(id=>$(id).onclick=e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.textContent!=='Hapus?'){b.textContent='Hapus?';setTimeout(()=>b.textContent='×',3000);return}
+  write({cats:{[b.dataset.k]:arrayRemove(C[b.dataset.k][+b.dataset.del])}});
+});
+$('angpao').onchange=e=>write({angpao:e.target.value});
+$('month').value=today.slice(0,7);$('month').onchange=render;$('date').value=today;
+
+$('login').onsubmit=async e=>{
+  e.preventDefault();const id=$('uid').value.trim();$('gerr').textContent='';
+  try{await signInWithEmailAndPassword(auth,id.includes('@')?id:id+'@mama.app',$('pwd').value);$('login').reset()}
+  catch(x){$('gerr').textContent='Gagal masuk: periksa ID, password, dan koneksi.'}
+};
+$('logout').onclick=()=>signOut(auth);
+onAuthStateChanged(auth,user=>{
+  if(stop)stop();
+  $('app').hidden=!user;$('gate').hidden=!!user;
+  db={tx:[],cats:{},angpao:''};render();
+  if(user)stop=onSnapshot(ref,s=>{db={tx:[],cats:{},angpao:'',...s.data()};$('angpao').value=db.angpao;render()},
+    e=>{alert('Tidak bisa membaca data: '+e.code)});
+});
+</script>
+</body>
+</html>
