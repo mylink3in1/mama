@@ -81,7 +81,7 @@ li button{padding:4px 10px;font-size:13px}
       <form id="form">
         <div class="seg wide"><button type="button" data-t="in" aria-pressed="true">Uang masuk</button><button type="button" data-t="out" aria-pressed="false">Pengeluaran</button></div>
         <select id="cat" class="wide" aria-label="Nama atau kategori"></select>
-        <input id="amount" class="wide" inputmode="numeric" placeholder="Jumlah (Rp)" aria-label="Jumlah" required>
+        <input id="amount" class="wide" inputmode="numeric" placeholder="nominal"Jumlah" required>
         <input id="date" type="date" aria-label="Tanggal" required>
         <input id="note" placeholder="Catatan (opsional)" aria-label="Catatan">
         <button class="save wide">Simpan transaksi</button>
@@ -142,6 +142,18 @@ function render(){
   cats();
 }
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{type=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));cats()});
+// Ketik tanpa tiga nol: 1200 menjadi 1.200.000
+let ribuan='';
+$('amount').oninput=e=>{
+  const f=e.target,t=e.inputType||'',ketik=(e.data||'').replace(/\D/g,'');
+  if(!f.value)ribuan='';
+  else if(t.startsWith('delete'))ribuan=ribuan.slice(0,-1);
+  else if(t==='insertFromPaste'){ribuan=String(Math.floor(num(f.value)/1000)||num(f.value))}
+  else if(f.value===e.data)ribuan=ketik;
+  else ribuan+=ketik;
+  ribuan=ribuan.replace(/^0+/,'').slice(0,12);
+  f.value=ribuan?(Number(ribuan)*1000).toLocaleString('id-ID'):'';
+};
 $('form').onsubmit=e=>{
   e.preventDefault();const a=num($('amount').value);if(!a)return $('amount').focus();
   const d=$('date').value;$('month').value=d.slice(0,7);
